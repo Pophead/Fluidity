@@ -20,7 +20,8 @@
 - 上游仓库：`RomashkaTea/Fluidity`
 - 用户仓库：`Pophead/Fluidity`
 - 开发分支：`work/fluidity-cn-audit`
-- 本文记录时分支 HEAD：`f8135eaf7cacb728c5e64ae4aeeb22a63f119541`
+- 文档创建前分支 HEAD：`f8135eaf7cacb728c5e64ae4aeeb22a63f119541`
+- 本交接文档提交：`88dedb841227ad974eaec0a2de3eb4ce3d87b56f`
 - 最近一次比较结果显示开发分支相对 `main`：ahead 5、behind 0；该比较发生在本次交接文档提交之前。文档提交后应重新比较确认。
 - 已有变更涉及主界面、运行入口、应用显示名称和 README；尚未合并。
 
