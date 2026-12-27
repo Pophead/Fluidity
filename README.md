@@ -1,70 +1,50 @@
-# Fluidity
+# Fluidity 中文版
 
-Fluidity is a focused iOS app for tuning SpringBoard's app open/close animation
-speed live. It uses the Terminus kernel exploit.
+Fluidity 是一款用于实时调整 SpringBoard App 打开与关闭动画速度的 iOS 应用。项目使用 Terminus 内核漏洞利用与 RemoteCall 技术。
 
-## Supported devices
+> **安全提示：** 本项目仅允许在明确列出的设备型号与系统 Build 组合上启用动画调整。不要通过修改版本白名单来绕过兼容性检测，也不要将其他设备或系统版本的底层适配数据直接套用。
 
-Animation settings are available only on the exact device/build
-pairs with a verified offset table:
+## 已验证的设备组合
 
-| Device | iOS version | Build |
-| --- | --- | --- |
-| iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
-| iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
-| iPhone 17 Pro (`iPhone18,1`) | 27.2.1 | `24B156` |
-| iPhone Air (`iPhone18,4`) | 27.2.1 | `24B156` |
+| 设备 | 设备标识 | iOS 版本 | Build |
+| --- | --- | --- | --- |
+| iPhone Duo | `iPhone19,4` | 27.1 | `24A94425` |
+| iPhone 18 Pro | `iPhone19,2` | 27.0.1 | `24A446` |
+| iPhone 17 Pro | `iPhone18,1` | 27.2.1 | `24B156` |
+| iPhone Air | `iPhone18,4` | 27.2.1 | `24B156` |
 
-## Usage
+**特别说明：** iPhone Air + iOS 27.0.1（Build `24A446`）目前不在已验证组合中。该组合必须保持禁用状态，直到对应适配经过独立验证。不得仅修改设备白名单或复用其他机型的偏移数据来宣称支持。
 
-1. Build and install `Fluidity.xcodeproj` on a supported device.
-2. Choose the open and close animation speeds (`1.00x` is stock; lower values
-   are slower and smoother, higher values are faster).
-3. Tap **Apply to SpringBoard**.
+## 使用方法
 
-Fluidity resolves KASLR, initializes the kernel read/write primitive, connects
-to its in-process foreground worker, and uses RemoteCall to divide SpringBoard's
-live `SBFluidSwitcherAnimationSettings` response values by the chosen speed. No
-respring is required.
+1. 在 Xcode 中打开 `Fluidity.xcodeproj`，设置自己的开发团队。
+2. 仅在上表列出的已验证设备与 Build 组合上构建、安装。
+3. 设置 App 打开和关闭动画速度（`1.00x` 为系统默认值；较低数值会减慢动画，较高数值会加快动画）。
+4. 点击 **应用到 SpringBoard**。
 
-You can change values and apply again while Fluidity remains open. If an apply
-fails, reboot before retrying. A log is written to `Documents/Fluidity.log` and
-can be viewed from the Status section of the app.
+Fluidity 会解析 KASLR、初始化内核读写原语、连接应用内前台 Worker，并通过 RemoteCall 调整 SpringBoard 的动画设置。正常情况下无需重新启动 SpringBoard。
 
-## Building
+如果应用操作失败，请先重启设备，再进行进一步诊断。日志保存在 `Documents/Fluidity.log`，可在应用的「运行状态」区域查看。
 
-- Open `Fluidity.xcodeproj` in Xcode and set your development team.
-- The target builds for `arm64e` and iOS 27.0+.
-- The kernelcache is downloaded on demand from Apple's firmware CDN by the
-  vendored `libgrabkernel2` and cached under the app's Caches directory.
+## 构建要求
 
-## Layout
+- 使用 Xcode 打开 `Fluidity.xcodeproj` 并设置 Development Team。
+- 构建目标为 `arm64e`，最低系统版本为 iOS 27.0。
+- 内核缓存由 vendored `libgrabkernel2` 按需从 Apple 固件 CDN 下载，并缓存在应用的 Caches 目录。
 
-- `Fluidity/FluidityApp.swift`, `ContentView.swift` — SwiftUI interface
-- `Fluidity/FluidityRun.m`, `bridging_header.h` — apply pipeline and UI phases
-- `Fluidity/remotecall/duo_milestone.{h,m}` — RemoteCall core and animation-speed logic
-- `Fluidity/remotecall/duo_worker_io.{h,m}` — authenticated worker I/O
-- `Fluidity/remotecall/offsets_24a94425.h` — exact x1 target layouts
-- `sources/krw`, `sources/kaslr` — Terminus kernel read/write and KASLR recovery
-- `resources/` — ANE HWX templates
-- `third_party/` — libgrabkernel2 and partial (MIT)
+## 项目结构
 
-## Credits
+- `Fluidity/FluidityApp.swift`、`ContentView.swift`：SwiftUI 应用界面
+- `Fluidity/FluidityRun.m`、`bridging_header.h`：执行流程与界面状态回调
+- `Fluidity/remotecall/`：RemoteCall 核心实现
+- `sources/krw`、`sources/kaslr`：内核读写与 KASLR 相关实现
+- `resources/`：ANE HWX 模板
+- `third_party/`：第三方依赖
 
-Based on Terminus by 0xjohnny.
+## 致谢
 
-- 0xjohnny for the ANE kernel exploit
-- ecc521 for the freed-page KASLR slide resolver
-- forcequit for the RemoteCall work
-- htrowii for ANE research
-- weezerOSINT and Zword
-- Alfie CG for libgrabkernel2
-- opa334 for XPF and Dopamine
-- wh1te4ever for darksword-kexploit-fun
-- Siguza for libkrw
+本项目基于 Terminus，并使用多个开源项目与研究成果。详细致谢请参阅上游项目说明。
 
-## License
+## 许可证
 
-Fluidity is licensed under the GNU General Public License 3.0. See
-[`LICENSE.txt`](LICENSE.txt). Vendored dependencies keep their own licenses in
-`third_party/`.
+Fluidity 使用 GNU General Public License v3.0（GPL-3.0）。详见 [`LICENSE.txt`](LICENSE.txt)。`third_party/` 中的依赖保留各自许可证。
