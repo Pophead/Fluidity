@@ -143,12 +143,12 @@
 
     self->_size = response.expectedContentLength;
     if (self->_size == NSURLResponseUnknownLength) {
-        log(@"Size is unknown!");
+        log(@"文件大小未知！");
         return err(@"Size is unknown!");
     }
 
     if (self->_size == 0) {
-        log(@"Size is zero!");
+        log(@"文件大小为零！");
         return err(@"Size is zero!");
     }
 
@@ -285,7 +285,7 @@
                            diskNumberStart == UINT16_MAX)) {
         if (fileHeader->extra_field_length < sizeof(zip_extra_field)) {
             log(@"Extra field size is too small! (%u)", fileHeader->extra_field_length);
-            return err(@"Extra field size is too small! Expected at least %lu, got %u", sizeof(zip_extra_field),
+            return err(@"扩展字段大小过小！至少应为 %lu，实际为 %u", sizeof(zip_extra_field),
                        fileHeader->extra_field_length);
         }
 
@@ -309,7 +309,7 @@
         while (current < end) {
             if (current->data_size + sizeof(zip_extra_field) > end - current) {
                 log(@"Extra field size is too large!");
-                return err(@"Extra field size is too large! Expected at most %lu, got %u", end - current, current->data_size);
+                return err(@"扩展字段大小过大！最多应为 %lu，实际为 %u", end - current, current->data_size);
             }
             if (current->header_id == ZIP_EXTRA_FIELD_ZIP64_HEADER_ID) {
                 zip_extra_field_zip64* zip64ExtraField = (zip_extra_field_zip64*)current;
@@ -370,7 +370,7 @@
 // TODO: Do we trust central directory or local file header? Pick one and establish it
 - (NSData*)_fetchCompressedFile:(zip_central_directory_file_header*)fileHeader error:(NSError**)error {
     if (fileHeader->flags & ZIP_FLAG_ENCRYPTED) {
-        log(@"File is encrypted!");
+        log(@"文件已加密！");
         if (error) {
             *error = err(@"File is encrypted!");
         }
@@ -379,7 +379,7 @@
 
     if (fileHeader->flags & ZIP_FLAG_DATA_DESCRIPTOR) {
         // TODO: Data descriptor support
-        log(@"File uses a data descriptor!");
+        log(@"文件使用了数据描述符！");
         if (error) {
             *error = err(@"File uses a data descriptor!");
         }
@@ -452,7 +452,7 @@
             if (adjusted.compressed_size != adjusted.uncompressed_size) {
                 log(@"Stored file has different compressed and uncompressed sizes!");
                 if (error) {
-                    *error = err(@"Stored file has different compressed and uncompressed sizes! %llu != %llu", adjusted.compressed_size,
+                    *error = err(@"未压缩存储文件的压缩大小与原始大小不一致！%llu != %llu", adjusted.compressed_size,
                                  adjusted.uncompressed_size);
                 }
                 return nil;
