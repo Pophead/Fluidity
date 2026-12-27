@@ -106,3 +106,12 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 保留错误码、函数/变量名、日志格式、格式化占位符（如 `%@`、`%u`、`%d`、`0x%x`）及执行逻辑；未改动底层读写或脚本行为。
 - 本次未执行 Xcode 编译、IPA 签名或 iPhone Air 真机验证；该设备标识与系统 Build 组合仍未获源码配置支持，不能宣称已适配。
 - 后续继续盘点其余模块的用户可见提示，并逐文件审查；对底层利用/读写机制保持不变。
+
+## 2026-12-27 增量记录：ZIP/文件解析错误提示本地化
+
+- 修改文件：`third_party/partial/src/partial.m`。
+- 代码提交：`9e2f8cdeacec82c40e0a1115ac02967f15bc57c6`。
+- 本次替换 28 处英文错误/日志字符串，涉及 HTTP 状态码、范围请求支持、ZIP/ZIP64 目录标记与扩展字段、文件头、压缩数据获取及解压失败提示。
+- 保留 HTTP/ZIP 技术名词、状态码、错误格式占位符（如 `%@`、`%ld`、`%x`、`%d`、`%u`、`%lu`、`%llu`）和解析逻辑；仅调整文案。
+- 之前检查的 `sources/krw/krw.m`、`sources/krw/krw_api.m`、`sources/krw/transport.m` 仍有大量内部诊断/错误文本，尚未翻译；需进一步区分是否会展示给用户，避免改动底层机制或诊断协议。
+- 本次未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air 的 `iPhone18,4 / 24A446` 仍未获源码目标配置支持。
