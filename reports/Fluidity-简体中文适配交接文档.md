@@ -270,3 +270,16 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - `FluidityRun.m` 的本地错误提示为中文，但透传的 `error.localizedDescription` 可能来自底层组件，因此日志内容仍可能夹杂英文。技术标识如 SpringBoard、RemoteCall、KASLR、ANE、KRW、Worker、TRO、ZIP64、zlib、Build 和源码路径保留原文，不视为普通 UI 文案遗漏。
 - 已汉化的 Worker I/O、KRW API、ANE transport 与 ZIP 解析错误文本整体使用简体中文，技术名词和格式化占位符按原样保留。本轮未改动这些底层文件。
 - 本轮只修改一处 SwiftUI 区域标题和 README 两处术语，不涉及执行逻辑、兼容性数据、内核读写或 RemoteCall 实现。未执行 Xcode 编译、IPA 生成/签名、安装或真机测试；不据此宣称构建通过或设备适配完成。
+
+
+## 2026-12-27 增量记录：README 与源码功能描述静态一致性审查
+
+- 复核文件：`README.md`（SHA `5ae8a8eb7c552e11bdbe722ad725eca5c892f964`）、`Fluidity/ContentView.swift`（SHA `e16569b07b1ddeb60e30393c6aee7923584dff70`）、`Fluidity/info.plist`（SHA `02080c40ba7eb8a34f445dcbad8f9ff16f84fd75`）、`Fluidity/FluidityRun.m`（SHA `760ce021c93aa3db054d94e77408bed62058dd78`）及 `Fluidity.xcodeproj/project.pbxproj`（SHA `14500bbd60b37d16a3a3b2c6c9e79dd399f854c5`）。
+- 项目名称与功能：README 的“Fluidity 中文版”与 Info.plist 的 `CFBundleDisplayName` 一致；README 所述 SpringBoard 应用打开/关闭动画速度，与主界面控件和说明相符。
+- 交互文案：README 中的“应用到 SpringBoard”、运行状态区域和日志入口，与 SwiftUI 按钮标题、状态区域和“查看日志”按钮相符；日志路径 `Documents/Fluidity.log` 与 Objective-C 日志写入路径一致。空日志提示与执行后生成日志的界面行为相符。
+- 参数说明：README 对 `1.00x` 为系统默认速度、低值减慢/高值加快的描述，与 UI footer 一致；README 没有声称具体滑块范围，因此没有发现范围描述冲突。
+- 兼容性说明：README 表中的四组 machine/Build 与界面提示列出的四组一致；README 已明确“源码当前列出的兼容组合（不代表独立实机验证）”。用户设备 `iPhone18,4 / 24A446` 仍不匹配列表，必须保持禁用。没有把源码精确匹配写成实机验证结论。
+- 工程信息：工程文件静态配置仍为 iOS deployment target 27.0、仅 iphoneos 平台、arm64e、Swift 5.0；README 的最低系统版本和目标架构描述与这些配置相符。此核对不代表 Xcode build 成功。
+- 已知边界：`FluidityRun.m` 将底层 `NSError.localizedDescription` 写入日志，故日志中仍可能出现底层组件提供的英文诊断文本；README 没有承诺日志内容全部中文化。
+- 结论：本轮没有发现需要修正的 README/源码功能描述差异，因此不修改 README 或应用代码。仅更新本交接记录；不触及内核利用链、KRW/RemoteCall 实现、偏移、兼容性门禁或部署流程。
+- 验证边界：本轮为 GitHub 文件读取与静态文本/配置比对；未执行 Xcode 编译、测试、IPA 生成/签名、安装或真机测试。不得宣称构建通过、分发合规或 iPhone Air / iOS 27.0.1 / Build 24A446 已适配。
