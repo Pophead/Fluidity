@@ -110,16 +110,16 @@ struct ContentView: View {
                 Toggle("启用动画调整", isOn: $enabled)
                     .disabled(isRunning)
 
-                speedSlider(title: "App 打开动画速度", value: $openSpeed)
+                speedSlider(title: "应用打开动画速度", value: $openSpeed)
 
-                speedSlider(title: "App 关闭动画速度", value: $closeSpeed)
+                speedSlider(title: "应用关闭动画速度", value: $closeSpeed)
 
                 Toggle("同步主屏幕与墙纸动画", isOn: $syncHome)
                     .disabled(isRunning || !enabled)
             } header: {
                 Text("App 动画速度")
             } footer: {
-                Text("1.00x 为系统默认速度。数值越低，App 打开和关闭动画越慢、更柔和；数值越高，动画越快。设置会自动保存。")
+                Text("1.00x 为系统默认速度。数值越低，应用打开和关闭动画越慢、更柔和；数值越高，动画越快。设置会自动保存。")
             }
 
             Section {
