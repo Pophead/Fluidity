@@ -260,3 +260,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - `FluidityRun.m` 会将底层 NSError 的 `localizedDescription` 写入日志。其来源包含底层组件，本轮不批量改写错误文本，避免触碰内核读写/RemoteCall 相关实现；日志可能仍包含英文诊断内容。此项作为已知本地化边界记录。
 - 本轮代码修改仅为三处 SwiftUI 用户可见文案替换，不改变状态机、参数、执行路径、设备兼容配置或底层实现。提交：`f541ff9a60faa73f5154336f3c77c4bc112e7d7c`。
 - 未执行 Xcode 编译、IPA 生成/签名、安装或真机测试；不据此宣称构建通过或设备适配完成。
+
+
+## 2026-12-27 增量记录：README、显示名称与状态提示术语一致性复核
+
+- 复核范围：`README.md`、`Fluidity/info.plist`、`Fluidity/ContentView.swift`、`Fluidity/FluidityRun.m`，并抽查已汉化的 Worker I/O、KRW API、ANE transport 与 ZIP 解析错误描述。
+- 界面标题此前仍有“App 动画速度”，已统一为“应用动画速度”；README 简介和操作说明中残留的“App”也已改为“应用”。相关提交：`e3ca076e1e8faa31efec1034e4e930079bf8fa14`、`b14340ad695b78744c3e859227a1a1b011c81ff5`。
+- 应用显示名称 `CFBundleDisplayName` 为“Fluidity 中文版”，与 README 标题一致；主按钮“应用到 SpringBoard”、运行状态、兼容性警告和日志页空状态均为简体中文。兼容性表与界面提示中的设备标识、Build 组合一致；用户设备 iPhone18,4 / 24A446 仍明确不受当前源码配置支持，保持禁用，不作任何适配改动。
+- `FluidityRun.m` 的本地错误提示为中文，但透传的 `error.localizedDescription` 可能来自底层组件，因此日志内容仍可能夹杂英文。技术标识如 SpringBoard、RemoteCall、KASLR、ANE、KRW、Worker、TRO、ZIP64、zlib、Build 和源码路径保留原文，不视为普通 UI 文案遗漏。
+- 已汉化的 Worker I/O、KRW API、ANE transport 与 ZIP 解析错误文本整体使用简体中文，技术名词和格式化占位符按原样保留。本轮未改动这些底层文件。
+- 本轮只修改一处 SwiftUI 区域标题和 README 两处术语，不涉及执行逻辑、兼容性数据、内核读写或 RemoteCall 实现。未执行 Xcode 编译、IPA 生成/签名、安装或真机测试；不据此宣称构建通过或设备适配完成。
