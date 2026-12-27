@@ -45,7 +45,7 @@ static uint64_t ElapsedMilliseconds(uint64_t startTicks) {
 }
 
 static int SetError(KRWStatus status, NSString *message) {
-    gLastError = [message copy] ?: @"unknown KRW error";
+    gLastError = [message copy] ?: @"未知 KRW 错误";
     if (gContext) {
         [gContext recordAPIEvent:[NSString stringWithFormat:
             @"KRW_API FAIL status=%ld %@", (long)status, gLastError]];
@@ -60,7 +60,7 @@ static int ValidateBuffer(uint64_t address,
                           size_t size,
                           NSString *operation) {
     if (!gContext.ready) {
-        return SetError(KRWStatusNotReady, @"KRW is not initialized");
+        return SetError(KRWStatusNotReady, @"KRW 尚未初始化");
     }
     if (size == 0) return KRWStatusOK;
     if (!buffer) {
@@ -74,7 +74,7 @@ static int ValidateBuffer(uint64_t address,
         !IsCanonicalKernelAddress(end)) {
         return SetError(KRWStatusOutOfRange,
             [NSString stringWithFormat:
-                @"%@ range %@+0x%zx is not canonical kernel memory",
+                @"%@ 范围 %@+0x%zx 不是规范的内核内存地址",
                 operation, Hex64(address), size]);
     }
     return KRWStatusOK;
@@ -99,7 +99,7 @@ static int RunProofLocked(void) {
     }
     if (!proofPassed) {
         NSString *message = proofError.localizedDescription ?:
-            @"KRW proof failed";
+            @"KRW 校验失败";
         return SetError(KRWStatusVerificationFailed,
             message.length ? message : gContext.lastError);
     }
@@ -137,7 +137,7 @@ static int RunStableAPIRegressionLocked(void) {
         status = krw_kreadbuf(address, &observed, sizeof(observed));
         if (status != KRWStatusOK || observed != changed) {
             failure = status == KRWStatusOK ?
-                @"stable API kernel write readback differed" : krw_last_error();
+                @"稳定 API 内核写入后的回读结果不一致" : krw_last_error();
         }
     }
     if (!failure) {
@@ -160,7 +160,7 @@ static int RunStableAPIRegressionLocked(void) {
             status = krw_kreadbuf(address, &observed, sizeof(observed));
             if (status != KRWStatusOK || observed != baseline) {
                 failure = [NSString stringWithFormat:
-                    @"stable API repeated kernel read failed at %u: %@",
+                    @"稳定 API 在第 %u 次内核读取时失败：%@",
                     iteration, status == KRWStatusOK ? @"mismatch" :
                     krw_last_error()];
                 break;
@@ -178,7 +178,7 @@ static int RunStableAPIRegressionLocked(void) {
             @"KRW_API SOCKET_REGRESSION recovery_restored=%d", clean]];
         if (!clean) {
             return SetError(KRWStatusVerificationFailed,
-                @"stable API scratch restore failed");
+                @"稳定 API 临时区域恢复失败");
         }
     }
     if (failure) return SetError(KRWStatusVerificationFailed, failure);
@@ -212,7 +212,7 @@ int krw_init(krw_log_block_t logger) {
         }
         if (!gContext.ready) {
             return SetError(KRWStatusNotReady,
-                            @"KRW initialization returned not-ready");
+                            @"KRW 初始化未就绪");
         }
 
         if ([NSProcessInfo.processInfo.arguments containsObject:@"--krw-proof"]) {
@@ -239,7 +239,7 @@ int krw_init(krw_log_block_t logger) {
                 NSError *closeError = nil;
                 [gContext closeStableSocketCarrierWithError:&closeError];
                 return SetError(KRWStatusPrimitiveFailed,
-                    [NSString stringWithFormat:@"ANE stop failed: %@; socket cleanup: %@",
+                    [NSString stringWithFormat:@"ANE 停止失败：%@；套接字清理失败：%@",
                     carrierError.localizedDescription ?: @"unknown",
                     closeError.localizedDescription ?: @"complete"]);
             }
@@ -270,9 +270,9 @@ int krw_deinit(void) {
                 if (![gContext endBulkReadSessionWithError:&bulkError]) {
                     return SetError(KRWStatusPrimitiveFailed,
                         [NSString stringWithFormat:
-                            @"bulk cleanup before deinit failed: %@",
+                            @"反初始化前批量清理失败：%@",
                             bulkError.localizedDescription ?:
-                                @"cache-pointer cleanup failed"]);
+                                @"缓存指针清理失败"]);
                 }
             }
             NSError *quiesceError = nil;
@@ -281,16 +281,16 @@ int krw_deinit(void) {
                                           error:&quiesceError]) {
                 return SetError(KRWStatusPrimitiveFailed,
                     [NSString stringWithFormat:
-                        @"transport quiesce before deinit failed: %@",
+                        @"反初始化前传输层静默处理失败：%@",
                         quiesceError.localizedDescription ?:
-                            @"ANE unload drain failed"]);
+                            @"ANE 卸载排空失败"]);
             }
             [gContext recordAPIEvent:
                 @"KRW_API DEINIT transport_quiesced=1"];
             NSError *error = nil;
             if (![gContext teardownWithError:&error]) {
                 return SetError(KRWStatusPrimitiveFailed,
-                    error.localizedDescription ?: @"KRW teardown failed");
+                    error.localizedDescription ?: @"KRW 清理失败");
             }
             gContext.ready = NO;
         }
@@ -313,13 +313,13 @@ int krw_kreadbuf(uint64_t address, void *output, size_t size) {
         if ([gContext supportsStableSocketCarrier]) {
             if (![gContext isStableSocketCarrierActive]) {
                 return SetError(KRWStatusNotReady,
-                    @"stable socket carrier is not ready for kreadbuf");
+                    @"稳定套接字载体尚未准备好，无法执行 kreadbuf");
             }
             NSError *socketError = nil;
             if (![gContext socketCarrierReadAtAddress:address output:output
                                                  size:size error:&socketError]) {
                 return SetError(KRWStatusPrimitiveFailed,
-                    socketError.localizedDescription ?: @"socket read failed");
+                    socketError.localizedDescription ?: @"套接字读取失败");
             }
             gLastError = @"";
             [gContext recordAPIEvent:[NSString stringWithFormat:
@@ -373,7 +373,7 @@ int krw_kread_bulk_session_begin(void) {
         NSError *error = nil;
         if (![gContext beginBulkReadSessionWithError:&error]) {
             return SetError(KRWStatusPrimitiveFailed,
-                error.localizedDescription ?: @"bulk session begin failed");
+                error.localizedDescription ?: @"批量会话启动失败");
         }
         gLastError = @"";
         [gContext recordAPIEvent:[NSString stringWithFormat:
@@ -400,7 +400,7 @@ int krw_kread_bulk_session_end(void) {
         NSError *error = nil;
         if (![gContext endBulkReadSessionWithError:&error]) {
             return SetError(KRWStatusPrimitiveFailed,
-                error.localizedDescription ?: @"bulk session cleanup failed");
+                error.localizedDescription ?: @"批量会话清理失败");
         }
         gLastError = @"";
         [gContext recordAPIEvent:[NSString stringWithFormat:
@@ -521,7 +521,7 @@ int krw_transport_quiesce(uint32_t timeout_ms) {
         NSTimeInterval timeout = (NSTimeInterval)timeout_ms / 1000.0;
         if (![gContext quiesceTransportWithTimeout:timeout error:&error]) {
             return SetError(KRWStatusPrimitiveFailed,
-                error.localizedDescription ?: @"ANE unload drain failed");
+                error.localizedDescription ?: @"ANE 卸载排空失败");
         }
         gLastError = @"";
         return KRWStatusOK;
@@ -574,13 +574,13 @@ int krw_kwritebuf(uint64_t address, const void *input, size_t size) {
         if ([gContext supportsStableSocketCarrier]) {
             if (![gContext isStableSocketCarrierActive]) {
                 return SetError(KRWStatusNotReady,
-                    @"stable socket carrier is not ready for kwritebuf");
+                    @"稳定套接字载体尚未准备好，无法执行 kwritebuf");
             }
             NSError *socketError = nil;
             if (![gContext socketCarrierWriteAtAddress:address input:input
                                                   size:size error:&socketError]) {
                 return SetError(KRWStatusPrimitiveFailed,
-                    socketError.localizedDescription ?: @"socket write failed");
+                    socketError.localizedDescription ?: @"套接字写入失败");
             }
             gLastError = @"";
             [gContext recordAPIEvent:[NSString stringWithFormat:
