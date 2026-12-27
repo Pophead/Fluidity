@@ -117,7 +117,7 @@ struct ContentView: View {
                 Toggle("同步主屏幕与墙纸动画", isOn: $syncHome)
                     .disabled(isRunning || !enabled)
             } header: {
-                Text("App 动画速度")
+                Text("应用动画速度")
             } footer: {
                 Text("1.00x 为系统默认速度。数值越低，应用打开和关闭动画越慢、更柔和；数值越高，动画越快。设置会自动保存。")
             }
