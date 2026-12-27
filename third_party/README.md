@@ -7,6 +7,6 @@
 - `partial` is from [dhinakg/partial](https://github.com/dhinakg/partial),
   commit `31667c15c069333400432fb0e367ac4787ec5ce0` (MIT).
 
-The source is compiled directly into Terminus. Local changes are limited to
+The source is compiled directly into Fluidity. Local changes are limited to
 bounded network waits, HTTP response validation, and include paths used by the
 single Xcode target.
