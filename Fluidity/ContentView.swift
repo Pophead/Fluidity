@@ -98,7 +98,7 @@ struct ContentView: View {
                 Section {
                     Label("设备或系统版本暂不受支持", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Text("当前已验证的组合：iPhone19,4 / 24A94425、iPhone19,2 / 24A446、iPhone18,1 / 24B156，以及 iPhone18,4（iPhone Air）/ 24B156。你的设备为 iPhone18,4 / 24A446，尚未列入已验证范围。为避免系统不稳定，已禁用应用操作。")
+                    Text("当前已验证的组合：iPhone19,4 / 24A94425、iPhone19,2 / 24A446、iPhone18,1 / 24B156，以及 iPhone18,4（iPhone Air）/ 24B156。当前设备组合尚未列入已验证范围。为避免系统不稳定，已禁用应用操作。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
