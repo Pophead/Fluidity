@@ -229,3 +229,15 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 本轮修改仅涉及 `README.md` 与 `Fluidity/ContentView.swift` 的说明文字，没有更改任何底层 KRW/RemoteCall/内核利用代码、设备白名单、偏移、保护门禁或执行流程。
 - 修改提交：README `24c1e665574ca066526ac35936da295e85698d3f`；ContentView `318f5808dc509c7c5ed5d4e4db52a1c2109e1389`。后续已重新 fetch 核对修改内容。
 - 未执行 Xcode 编译、测试、IPA 生成/签名、安装或真机验证；不得据此宣称构建通过、分发合规或 iPhone Air 已适配。
+
+
+## 2026-12-27 增量记录：简体中文文案与许可证声明一致性复核
+
+- 复核文件：`README.md`、`LICENSE.txt`、`third_party/README.md`、`third_party/libgrabkernel2/LICENSE`、`third_party/partial/LICENSE`、`Fluidity/ContentView.swift`、`Fluidity/info.plist`。
+- 许可证文件核对：根目录 `LICENSE.txt` 保留 GNU GPL v3.0 完整正文；两个 vendored 依赖各自的 MIT LICENSE 文件均保留版权行、许可授权条款和免责声明。第三方 README 记录了来源仓库、固定提交和许可证类型。
+- README 一致性问题：发现 iPhone Air / iOS 27.0.1 / Build `24A446` 的说明仍写成“不在已验证组合中”，与前文“源码兼容配置不代表独立实机验证”的新口径不一致。已改为“不在源码当前列出的兼容组合中，且仓库没有提供该组合的独立实机验证记录”，并明确必须保持禁用。
+- GPL 修改版本标记：README 新增“修改版本说明”，说明本仓库为基于上游 Fluidity/Terminus 的修改版本，包含简体中文界面和文档调整，并记录本修改分支维护日期为 2026-12-27；上游贡献者名单继续保留。
+- 许可证说明补充：README 现在明确区分主项目 GPL-3.0 与第三方依赖各自许可证，并提醒对外分发前还需核对修改标记、版权/许可声明、对应源代码及适用时安装信息。该记录仅为仓库文件层面的静态核对，不构成法律意见或分发合规结论。
+- README 提交：`c42234fb42b5602ca01a23579d715e191de969cd`。修改仅限文档；未更改源码、设备兼容配置、偏移、内核读写或执行逻辑。
+- 尚待确认：仓库当前资料不足以独立确认所有上游代码文件应保留/补充的具体版权主体与年份，也未对未来二进制分发包的 Corresponding Source / Installation Information 进行完整核验；不得据此宣称分发合规审查已完成。
+- 未执行 Xcode 编译、IPA 生成/签名、安装或真机测试；iPhone Air / `iPhone18,4 / 24A446` 仍不在源码兼容配置中。
