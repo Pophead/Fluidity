@@ -70,8 +70,8 @@ static BOOL RunAnimationSpeed(BOOL enabled, double openSpeed,
     }
     if (!passed) {
         FluidityLog([NSString stringWithFormat:
-            @"animation speed failed: %@",
-            error.localizedDescription ?: @"unknown error"]);
+            @"动画速度应用失败：%@",
+            error.localizedDescription ?: @"未知错误"]);
     }
     return passed;
 }
@@ -83,13 +83,13 @@ void FluidityApplyAnimationSpeed(BOOL enabled, double openSpeed,
     void (^report)(FluidityPhase) = [phase copy];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         if (!FluidityIsSupportedDevice()) {
-            FluidityLog(@"unsupported device or build");
+            FluidityLog(@"设备或系统版本不受支持，已停止操作。");
             report(FluidityPhaseFailed);
             return;
         }
 
         FluidityLog([NSString stringWithFormat:
-            @"requested enabled=%d open=%.2f close=%.2f sync_home=%d",
+            @"请求参数：启用=%d，打开速度=%.2f，关闭速度=%.2f，同步主屏幕=%d",
             enabled ? 1 : 0, openSpeed, closeSpeed, syncHome ? 1 : 0]);
         report(FluidityPhaseKASLR);
         int status = krw_init(^(NSString *line) {
@@ -100,7 +100,7 @@ void FluidityApplyAnimationSpeed(BOOL enabled, double openSpeed,
             }
         });
         if (status != KRWStatusOK) {
-            FluidityLog([NSString stringWithFormat:@"krw_init failed: %@",
+            FluidityLog([NSString stringWithFormat:@"内核初始化失败：%@",
                 krw_last_error()]);
             report(FluidityPhaseFailed);
             return;
