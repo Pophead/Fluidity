@@ -59,6 +59,10 @@ Fluidity 会解析 KASLR、初始化内核读写原语、连接应用内前台 W
 - wh1te4ever：darksword-kexploit-fun
 - Siguza：libkrw
 
+## 修改版本说明
+
+本仓库是基于上游 Fluidity/Terminus 项目制作的修改版本，包含简体中文界面与文档调整。该修改分支的相关修改记录自 2026-12-27 起维护；上游作者及贡献者信息见上方「致谢」。
+
 ## 许可证
 
-Fluidity 使用 GNU General Public License v3.0（GPL-3.0）。详见 [`LICENSE.txt`](LICENSE.txt)。`third_party/` 中的依赖保留各自许可证。
+Fluidity 使用 GNU General Public License v3.0（GPL-3.0）。详见 [`LICENSE.txt`](LICENSE.txt)。`third_party/` 中的依赖保留各自许可证及原版权声明；其来源、固定提交和许可证见 [`third_party/README.md`](third_party/README.md)。如对外分发修改版本，还需逐项核对 GPL-3.0 对修改标记、版权/许可声明、对应源代码及适用时安装信息的要求；本说明不构成法律意见或分发合规结论。
