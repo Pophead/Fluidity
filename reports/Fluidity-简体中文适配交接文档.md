@@ -185,3 +185,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - `third_party/libgrabkernel2` 未发现明确的普通用户界面文案；其余字符串主要为固件数据字段、URL、系统名称和调试输出。
 - 本轮未修改设备配置、内核读写逻辑、偏移表、利用流程或安全检查。
 - 未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air / iOS 27.0.1（Build 24A446）仍不在已验证组合内。
+
+## 2026-12-27 增量记录：静态审查发现并修正通用兼容性提示
+
+- 对 `main...work/fluidity-cn-audit` 做完整文件清单核对：当前比较为 ahead 23、behind 0；共 9 个变更路径（含本交接文档）。逐文件对比确认除 README、SwiftUI 闭包显式 `self` 修正外，现有代码文件改动均为用户可见文案替换；未观察到错误码、格式化参数、函数调用参数或流程结构变更。
+- 核对 RemoteCall 运行时精确目标选择逻辑：`offsets_24a94425.h` 仅为 iPhone19,4/24A94425、iPhone19,2/24A446、iPhone18,1/24B156、iPhone18,4/24B156 返回 RemoteCall offsets；其他组合返回 Unsupported。故 README/界面列出的四组是 RemoteCall 明确允许的组合。注意 `target_profile.m` 中还有更多 KRW 初始化 profile，不能将其误读为完整 RemoteCall 动画功能支持。
+- 用户设备 iPhone18,4 / 24A446 不匹配上述任何 RemoteCall offsets；KRW profile 表中也没有 iPhone18,4/24A446 条目。当前 UI 通过 `FluidityIsSupportedDevice()` 获取支持状态，应用按钮 disabled，并且 `runAnimationSpeed` 与 Objective-C 执行入口均再次检查支持状态；底层目标匹配也采用精确 machine + build 双条件，未知组合返回不支持。未放宽任何门禁。
+- 发现 SwiftUI 兼容性提示将用户当前设备 `iPhone18,4 / 24A446` 写死在通用 unsupported 提示中，安装到其他不支持设备时会误报。已仅修改该提示为“当前设备组合尚未列入已验证范围”，保留四组已验证组合说明与禁用行为。
+- 修正提交：`c76a7a0a94f6e62193d7c938f14bf5dbe7af15ce`。修改后重新 fetch 验证：新提示存在，旧的写死设备文本不存在。无底层代码、偏移、利用流程或兼容性白名单修改。
+- 许可证复核：根目录 GPL-3.0 正文仍在；`third_party/README.md` 记录 libgrabkernel2 与 partial 的上游来源、提交和 MIT 许可；各自许可证文件保留。README 致谢名单已恢复。
+- 本轮为 GitHub 文件差异与源码静态检查，未运行 Xcode 编译、单元测试、IPA 签名、安装或真机验证。不得据此宣称构建或 iPhone Air/24A446 适配通过。
