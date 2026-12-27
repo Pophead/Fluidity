@@ -289,7 +289,7 @@ static void KRWRemoveHeldObject(NSMutableArray *objects, id object) {
 
 static NSError *KRWTransportError(NSInteger code, NSString *description) {
     return [NSError errorWithDomain:KRWTransportErrorDomain code:code
-        userInfo:@{NSLocalizedDescriptionKey: description ?: @"ANE transport error"}];
+        userInfo:@{NSLocalizedDescriptionKey: description ?: @"ANE 传输错误"}];
 }
 
 static id KRWSafeValue(id object, NSString *key) {
@@ -362,7 +362,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!connection || ![connection respondsToSelector:selector]) {
         if (resultError) {
             *resultError = KRWTransportError(
-                21, @"aned clone connection lacks direct-load selector");
+                21, @"aned 克隆连接缺少直接加载选择器");
         }
         return NO;
     }
@@ -414,11 +414,11 @@ static BOOL KRWDirectLoadClonedModel(
     }
     if (waitResult != 0) {
         replyError = KRWTransportError(22,
-            @"timed out waiting for direct clone load reply");
+            @"等待直接克隆加载响应超时");
         success = NO;
     } else if (success && !hydrated) {
         replyError = KRWTransportError(23,
-            @"cloned ANE model loaded but runtime hydration failed");
+            @"克隆的 ANE 模型已加载，但运行时初始化失败");
         success = NO;
     }
     if (resultError) *resultError = replyError;
@@ -536,7 +536,7 @@ static BOOL KRWDirectLoadClonedModel(
         Class qosClass = NSClassFromString(@"_ANEQoSMapper");
         _modelClass = NSClassFromString(@"_ANEModel");
         if (!_framework || !clientClass || !qosClass || !_modelClass) {
-            if (error) *error = KRWTransportError(1, @"private ANE framework/classes unavailable");
+            if (error) *error = KRWTransportError(1, @"私有 ANE 框架或类不可用");
             return NO;
         }
 
@@ -552,7 +552,7 @@ static BOOL KRWDirectLoadClonedModel(
         if (![(id)qosClass respondsToSelector:qosSelector] ||
             ![(id)clientClass respondsToSelector:sharedSelector] ||
             ![(id)_modelClass respondsToSelector:_modelSelector]) {
-            if (error) *error = KRWTransportError(2, @"private ANE selectors unavailable");
+            if (error) *error = KRWTransportError(2, @"私有 ANE 选择器不可用");
             return NO;
         }
 
@@ -564,7 +564,7 @@ static BOOL KRWDirectLoadClonedModel(
             ![_client respondsToSelector:_loadSelector] ||
             ![_client respondsToSelector:_unloadSelector]) {
             if (error) *error = KRWTransportError(3,
-                [NSString stringWithFormat:@"ANE client/qos mismatch (%u)", _qos]);
+                [NSString stringWithFormat:@"ANE 客户端/QoS 不匹配（%u）", _qos]);
             return NO;
         }
 
@@ -581,7 +581,7 @@ static BOOL KRWDirectLoadClonedModel(
                 ![_client respondsToSelector:connectionSelector] ||
                 !KRWH12CloneMLIR()) {
                 if (error) *error = KRWTransportError(
-                    20, @"H12 compiler-clone transport unavailable");
+                    20, @"H12 编译器克隆传输不可用");
                 return NO;
             }
         }
@@ -712,14 +712,14 @@ static BOOL KRWDirectLoadClonedModel(
                                 error:(NSError **)error {
     if (!result) {
         if (error) *error = KRWTransportError(13,
-            @"cannot acknowledge a missing ANE load result");
+            @"无法确认缺失的 ANE 加载结果");
         return NO;
     }
     if (result.programHandle == 0) return YES;
     KRWModelUnloadTicket *ticket = result.unloadTicket;
     if (!ticket) {
         if (error) *error = KRWTransportError(13,
-            @"loaded ANE result has no unload ticket");
+            @"已加载的 ANE 结果没有卸载凭据");
         return NO;
     }
     KRWAppendLoadJournal([NSString stringWithFormat:
@@ -735,7 +735,7 @@ static BOOL KRWDirectLoadClonedModel(
                                  error:(NSError **)error {
     if (!(timeout > 0)) {
         if (error) *error = KRWTransportError(7,
-            @"ANE unload drain timeout must be positive");
+            @"ANE 卸载排空超时时间必须大于零");
         return NO;
     }
 
@@ -750,7 +750,7 @@ static BOOL KRWDirectLoadClonedModel(
     }
     if (!condition) {
         if (error) *error = KRWTransportError(7,
-            @"ANE transport started without unload tracking");
+            @"ANE 传输启动时未启用卸载跟踪");
         return NO;
     }
 
@@ -808,7 +808,7 @@ static BOOL KRWDirectLoadClonedModel(
     }
     if (!condition || !(timeout > 0)) {
         if (error) *error = KRWTransportError(10,
-            @"ANE load admission is unavailable");
+            @"ANE 加载准入功能不可用");
         return NO;
     }
 
@@ -831,7 +831,7 @@ static BOOL KRWDirectLoadClonedModel(
             [condition unlock];
             if (error) *error = KRWTransportError(11,
                 [NSString stringWithFormat:
-                    @"ANE load admission timed out with %lu pending unloads",
+                    @"ANE 加载准入等待超时，仍有 %lu 个待处理卸载任务",
                     (unsigned long)pending]);
             fprintf(stderr,
                 "KRW TRANSPORT THROTTLE state=timeout pending=%lu limit=%lu\n",
@@ -847,7 +847,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (failures != 0) {
         if (error) *error = KRWTransportError(12,
             [NSString stringWithFormat:
-                @"ANE load admission found %lu failed unloads%@%@",
+                @"ANE 加载准入检测到 %lu 个卸载任务失败%@%@",
                 (unsigned long)failures,
                 lastFailure.length ? @": " : @"", lastFailure ?: @""]);
         return NO;
@@ -911,7 +911,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!packageReady) {
         [fileManager removeItemAtURL:packageURL error:nil];
         if (error) *error = setupError ?: KRWTransportError(
-            24, @"failed to construct H12 compiler-clone package");
+            24, @"构建 H12 编译器克隆包失败");
         return nil;
     }
 
@@ -925,7 +925,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!compileModel) {
         [fileManager removeItemAtURL:packageURL error:nil];
         if (error) *error = KRWTransportError(
-            25, @"failed to create H12 compiler-clone model");
+            25, @"创建 H12 编译器克隆模型失败");
         return nil;
     }
 
@@ -957,7 +957,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!compiled || compiledInput.length == 0) {
         [fileManager removeItemAtURL:packageURL error:nil];
         if (error) *error = compileError ?: KRWTransportError(
-            26, @"H12 compiler service did not return a clone path");
+            26, @"H12 编译器服务未返回克隆路径");
         return nil;
     }
 
@@ -975,7 +975,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!model || ![model respondsToSelector:_handleSelector]) {
         [fileManager removeItemAtURL:packageURL error:nil];
         if (error) *error = KRWTransportError(
-            27, @"failed to construct cloned H12 carrier model");
+            27, @"构建克隆的 H12 载体模型失败");
         return nil;
     }
 
@@ -990,7 +990,7 @@ static BOOL KRWDirectLoadClonedModel(
     if (!loadConnection) {
         [fileManager removeItemAtURL:packageURL error:nil];
         if (error) *error = KRWTransportError(
-            28, @"failed to select aned connection for cloned H12 carrier");
+            28, @"未能为克隆的 H12 载体选择 aned 连接");
         return nil;
     }
 
@@ -1078,7 +1078,7 @@ static BOOL KRWDirectLoadClonedModel(
     }
     if (!admissionLock) {
         if (error) *error = KRWTransportError(10,
-            @"ANE load admission lock is unavailable");
+            @"ANE 加载准入锁不可用");
         return nil;
     }
     [admissionLock lock];
@@ -1104,7 +1104,7 @@ static BOOL KRWDirectLoadClonedModel(
         @synchronized (self) {
             if (!data.length || !tag.length) {
                 if (error) *error = KRWTransportError(4,
-                    @"empty model or tag");
+                    @"模型或标签为空");
                 return nil;
             }
 
@@ -1133,14 +1133,14 @@ static BOOL KRWDirectLoadClonedModel(
                 (id)_modelClass, _modelSelector, url, key);
             if (!model || ![model respondsToSelector:_handleSelector]) {
                 if (error) *error = KRWTransportError(
-                    5, @"_ANEModel creation failed");
+                    5, @"创建 _ANEModel 失败");
                 return nil;
             }
             uint64_t preHandle = ((uint64_t (*)(id, SEL))objc_msgSend)(
                 model, _handleSelector);
             if (preHandle != 0) {
                 if (error) *error = KRWTransportError(
-                    6, @"new model has a nonzero handle");
+                    6, @"新模型的句柄不为零");
                 return nil;
             }
 
