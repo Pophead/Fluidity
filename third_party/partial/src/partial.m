@@ -144,12 +144,12 @@
     self->_size = response.expectedContentLength;
     if (self->_size == NSURLResponseUnknownLength) {
         log(@"文件大小未知！");
-        return err(@"Size is unknown!");
+        return err(@"文件大小未知！");
     }
 
     if (self->_size == 0) {
         log(@"文件大小为零！");
-        return err(@"Size is zero!");
+        return err(@"文件大小为零！");
     }
 
     return nil;
@@ -372,7 +372,7 @@
     if (fileHeader->flags & ZIP_FLAG_ENCRYPTED) {
         log(@"文件已加密！");
         if (error) {
-            *error = err(@"File is encrypted!");
+            *error = err(@"文件已加密！");
         }
         return nil;
     }
@@ -381,7 +381,7 @@
         // TODO: Data descriptor support
         log(@"文件使用了数据描述符！");
         if (error) {
-            *error = err(@"File uses a data descriptor!");
+            *error = err(@"文件使用了数据描述符！");
         }
         return nil;
     }
