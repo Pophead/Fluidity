@@ -7,11 +7,11 @@ struct ContentView: View {
         case kaslr = 1
         case exploit = 2
         case find = 3
-        case remote = 4        // applying settings... (1/3)
+        case remote = 4        // 正在应用设置…（1/3）
         case done = 5
         case failed = 6
-        case remote2 = 7       // applying settings... (2/3)
-        case remote3 = 8       // applying settings... (3/3)
+        case remote2 = 7       // 正在应用设置…（2/3）
+        case remote3 = 8       // 正在应用设置…（3/3）
     }
 
     @AppStorage("animEnabled") private var enabled = true
@@ -30,15 +30,15 @@ struct ContentView: View {
     private var progressTitle: String {
         switch phase {
         case .kaslr:
-            return "Defeating KASLR…"
+            return "正在处理 KASLR…"
         case .exploit:
-            return "Running exploit…"
+            return "正在运行漏洞利用程序…"
         case .find:
-            return "Finding SpringBoard…"
+            return "正在查找 SpringBoard…"
         case .remote, .remote2:
-            return "Applying settings…"
+            return "正在应用设置…"
         case .remote3:
-            return "Finishing…"
+            return "即将完成…"
         default:
             return ""
         }
@@ -46,19 +46,19 @@ struct ContentView: View {
 
     private var actionButtonTitle: String {
         if isRunning { return progressTitle }
-        if phase == .failed { return "Try Again" }
-        if phase == .done { return "Apply Again" }
-        return "Apply to SpringBoard"
+        if phase == .failed { return "重试" }
+        if phase == .done { return "再次应用" }
+        return "应用到 SpringBoard"
     }
 
     private var statusText: String {
         switch phase {
         case .idle:
-            return "Ready."
+            return "就绪。"
         case .failed:
-            return "Failed — reboot if retrying does not work."
+            return "操作失败。如果重试仍然无效，请重启设备。"
         case .done:
-            return "Applied. You can change values and apply again without rebooting."
+            return "已应用。无需重启即可修改数值并再次应用。"
         default:
             return progressTitle
         }
@@ -86,7 +86,7 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Fluidity")
                             .font(.title2.weight(.bold))
-                        Text("Live SpringBoard animation speed")
+                        Text("实时调整 SpringBoard 动画速度")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -96,30 +96,30 @@ struct ContentView: View {
 
             if !supported {
                 Section {
-                    Label("Unsupported device or build", systemImage: "exclamationmark.triangle.fill")
+                    Label("设备或系统版本暂不受支持", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Text("Fluidity supports iPhone19,4 / 24A94425, iPhone19,2 / 24A446, iPhone18,1 / 24B156, and iPhone18,4 (iPhone Air) / 24B156.")
+                    Text("当前已验证的组合：iPhone19,4 / 24A94425、iPhone19,2 / 24A446、iPhone18,1 / 24B156，以及 iPhone18,4（iPhone Air）/ 24B156。你的设备为 iPhone18,4 / 24A446，尚未列入已验证范围。为避免系统不稳定，已禁用应用操作。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
-                    Text("Compatibility")
+                    Text("兼容性")
                 }
             }
 
             Section {
-                Toggle("Enable", isOn: $enabled)
+                Toggle("启用动画调整", isOn: $enabled)
                     .disabled(isRunning)
 
-                speedSlider(title: "Open Animation Speed", value: $openSpeed)
+                speedSlider(title: "App 打开动画速度", value: $openSpeed)
 
-                speedSlider(title: "Close Animation Speed", value: $closeSpeed)
+                speedSlider(title: "App 关闭动画速度", value: $closeSpeed)
 
-                Toggle("Sync Home Screen & Wallpaper", isOn: $syncHome)
+                Toggle("同步主屏幕与墙纸动画", isOn: $syncHome)
                     .disabled(isRunning || !enabled)
             } header: {
-                Text("App Animation Speed")
+                Text("App 动画速度")
             } footer: {
-                Text("1.00 = stock. Lower values make app open/close animations slower and smoother; higher values make them faster. Values are saved automatically.")
+                Text("1.00x 为系统默认速度。数值越低，App 打开和关闭动画越慢、更柔和；数值越高，动画越快。设置会自动保存。")
             }
 
             Section {
@@ -139,11 +139,11 @@ struct ContentView: View {
                 .controlSize(.large)
                 .disabled(isRunning || !supported)
             } footer: {
-                Text("Applies live to SpringBoard via RemoteCall without respring. You can re-apply while Fluidity remains open; if a later apply fails, reboot and try again.")
+                Text("通过 RemoteCall 实时应用到 SpringBoard，无需重新启动 SpringBoard。Fluidity 保持打开时可以再次应用；如果后续应用失败，请重启设备后再试。")
             }
 
             if phase != .idle {
-                Section("Status") {
+                Section("运行状态") {
                     HStack(spacing: 8) {
                         if phase == .failed {
                             Image(systemName: "xmark.circle.fill")
@@ -161,7 +161,7 @@ struct ContentView: View {
                     Button {
                         showLog = true
                     } label: {
-                        Label("View Log", systemImage: "doc.text.magnifyingglass")
+                        Label("查看日志", systemImage: "doc.text.magnifyingglass")
                     }
                 }
             }
@@ -260,9 +260,9 @@ private struct LogView: View {
             Group {
                 if logText.isEmpty {
                     ContentUnavailableView(
-                        "No Log Yet",
+                        "暂无日志",
                         systemImage: "doc.text",
-                        description: Text("Run an apply to generate logs.")
+                        description: Text("执行一次应用操作后会生成日志。")
                     )
                 } else {
                     ScrollView {
@@ -274,11 +274,11 @@ private struct LogView: View {
                     }
                 }
             }
-            .navigationTitle("Fluidity Log")
+            .navigationTitle("Fluidity 日志")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
+                    Button("完成") {
                         dismiss()
                     }
                 }
