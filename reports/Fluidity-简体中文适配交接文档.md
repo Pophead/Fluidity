@@ -125,3 +125,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 已复核主界面兼容性提示与 `sources/krw/target_profile.m` 中设备/Build 条目一致：iPhone Air 的 `iPhone18,4 / 24A446` 不在支持条目中；`iPhone18,4 / 24B156` 不能视为同一组合。
 - `sources/krw/krw.m` 与 `sources/krw/transport.m` 仍含大量内部诊断字符串，本轮未批量翻译，避免误动诊断协议或底层流程。
 - 本次未执行 Xcode 编译、IPA 签名或真机验证。
+
+## 2026-12-27 增量记录：ANE 传输错误提示本地化与配置复核
+
+- 修改文件：`sources/krw/transport.m`。
+- 代码提交：`e7b683e471b6b6a76dd08a83014577d13ff61bde`。
+- 本次翻译 24 处 NSError 描述字符串，涵盖 ANE 传输、私有框架/选择器不可用、加载响应超时、卸载跟踪、加载准入及 H12 编译器克隆错误。
+- 保留错误码、选择器、类名、技术标识和格式化占位符；未改动日志协议、传输流程或底层读写行为。未对结构化诊断日志进行批量替换。
+- 复核 `Fluidity/ContentView.swift`：界面已明确提示当前设备组合不受支持并禁用应用操作；`sources/krw/target_profile.m` 未包含 `iPhone18,4 / 24A446`，仅有 `iPhone18,4 / 24B156`。两者不可混用。
+- 初步查看 `Fluidity.xcodeproj/project.pbxproj`，本轮未执行 Xcode 构建或签名；构建设置仍需在可用 Xcode 环境中验证。
+- 本轮未执行 Xcode 编译、IPA 签名或 iPhone Air 真机测试。
