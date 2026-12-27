@@ -245,7 +245,7 @@ struct ContentView: View {
         UIApplication.shared.isIdleTimerDisabled = true
         FluidityApplyAnimationSpeed(enabled, openSpeed, closeSpeed, syncHome) { newPhase in
             DispatchQueue.main.async {
-                finishPhase(newPhase)
+                self.finishPhase(newPhase)
             }
         }
     }
