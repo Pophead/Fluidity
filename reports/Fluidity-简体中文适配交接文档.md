@@ -166,3 +166,12 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 许可证文件检查：根目录 `LICENSE.txt` 仍是 GNU GPL v3 正文；`third_party/libgrabkernel2/LICENSE` 与 `third_party/partial/LICENSE` 均保留 MIT 许可文本；`third_party/README.md` 记录两项 vendored 依赖的来源仓库、提交和作者。
 - 初步合规提醒（非法律意见）：若后续对外分发修改版，需进一步核对 GPLv3 对修改版标记、版权/许可声明、对应源代码和安装信息（如适用）的要求；目前不能仅凭仓库保留 LICENSE 文件就宣称分发义务已全部满足。README 的致谢信息建议补全。
 - 本轮未改代码；无代码 Commit。分支未合并 main。未执行 Xcode 编译、IPA 签名、安装或真机测试。
+
+## 2026-12-27 增量记录：恢复 README 上游致谢与项目结构信息
+
+- 修改文件：`README.md`。
+- 代码提交：`e9c7ae17b8d7683f8ee800107a41fd03324ece8c`。
+- 恢复原英文 README 中的完整致谢对象与贡献方向，并翻译为简体中文：0xjohnny、ecc521、forcequit、htrowii、weezerOSINT、Zword、Alfie CG、opa334、wh1te4ever、Siguza；保留原项目/工具名称及拼写。
+- 同时补回原 README 的详细项目结构条目，包括 duo_milestone、duo_worker_io、offsets_24a94425.h 的说明，并明确第三方依赖来源、版本与许可证见 `third_party/README.md`。
+- 本次仅修改 README 文档，不涉及代码、兼容性白名单或底层实现。已重新读取 README，确认致谢名单和项目结构段落已写入。
+- 未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air / iOS 27.0.1（Build 24A446）仍不在已验证组合内。
