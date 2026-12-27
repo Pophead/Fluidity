@@ -145,3 +145,12 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 兼容性再次核对：`target_profile.m` 有 `iphone18,4-24B156`，没有 `iphone18,4-24A446`。严格匹配逻辑未发现放宽；不得将不同 Build 的配置复用。
 - `sources/krw/krw.m` 存在大量英文失败原因、状态及诊断字符串。该文件属于底层 KRW/内核读写路径，当前未对其进行批量翻译或修改；后续若继续处理，只能在确认错误文本确实面向普通用户且不影响诊断/解析依赖后，单独评估。
 - 本轮为静态审查，无代码变更、无代码 Commit。尚未执行 Xcode 编译、IPA 签名、安装或真机验证。
+
+## 2026-12-27 增量记录：资源目录与剩余底层错误文本审查
+
+- 复核文件：`Fluidity/FluidityApp.swift`、`Fluidity/Assets.xcassets/Contents.json`、`AccentColor.colorset/Contents.json`、`AppIcon.appiconset/Contents.json`、`sources/krw/hwx_layout.m`、`sources/krw/libkrw_conformance.m`、`third_party/libgrabkernel2/src/appledb.m`、`Fluidity/remotecall/duo_milestone.m`。
+- App 入口没有额外用户可见英文界面文案；资源目录未发现待翻译文本。AppIcon 资源清单指向 `appicon-1024.png`，当前仅核对清单，未对图标视觉内容作评价。
+- `appledb.m` 未发现明显面向用户的英文输出。
+- `hwx_layout.m` 的错误字符串属于 HWX 二进制布局解析/参数验证错误；`libkrw_conformance.m` 与 `duo_milestone.m` 的字符串主要是内核读写、Mach 端口、线程状态、PAC/TRO、传输阶段和 conformance 诊断。它们位于底层执行/诊断路径，尚未证实会直接呈现在普通用户界面，因此本轮不翻译、不修改，避免改变诊断可读性或机器处理约定。
+- 本轮未发现需要安全修改的额外 UI 本地化项；无代码提交。资源 JSON 结构可读，但未运行 Xcode asset catalog 编译器。
+- 验证状态不变：未执行 Xcode 编译、IPA 签名、安装或 iPhone Air 真机测试；设备 `iPhone18,4 / 24A446` 仍不在精确 Build 白名单中。
