@@ -175,3 +175,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 同时补回原 README 的详细项目结构条目，包括 duo_milestone、duo_worker_io、offsets_24a94425.h 的说明，并明确第三方依赖来源、版本与许可证见 `third_party/README.md`。
 - 本次仅修改 README 文档，不涉及代码、兼容性白名单或底层实现。已重新读取 README，确认致谢名单和项目结构段落已写入。
 - 未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air / iOS 27.0.1（Build 24A446）仍不在已验证组合内。
+
+## 2026-12-27 增量记录：全量本地化遗漏复查
+
+- 复查范围：当前分支 Swift / Objective-C 源码、Info.plist、README、第三方 partial 与 libgrabkernel2 源码中的字符串、错误构造和日志调用；本轮重点复核此前已本地化的 `third_party/partial/src/partial.m`。
+- 发现 ZIP/文件解析组件仍残留 7 类会进入 NSError 的英文错误描述：文件大小未知/为零、ZIP 扩展字段过小/过大、文件加密、数据描述符、存储文件压缩大小与原始大小不一致。已全部翻译为简体中文，并保留格式化占位符与错误处理逻辑。
+- 相关代码提交：`880f08212d76658a2cf50d64bb31b6f4b33ba7db`（首次补齐）及 `9d72d0c935b183cab757703c037e410634065417`（修正重复出现字符串并完成所有对应位置替换）。最终复读文件后，剩余匹配项中的英文仅为 HTTP 状态码、ZIP/zlib 技术名词、变量/格式占位符等，不再是未翻译的普通错误句子。
+- 复核发现 `duo_milestone.m`、`krw.m`、`hwx_layout.m`、`libkrw_conformance.m` 中仍存在大量英文错误与诊断字符串，主要涉及 RemoteCall、Mach、PAC/TRO、内核读写、HWX 二进制布局和一致性验证。它们属于底层诊断/错误传播路径，当前未确认全部直接面向普通用户；为避免在高风险底层代码中进行大范围文案替换，本轮不修改这些文件。后续如要翻译，应先逐项确认错误是否会呈现在界面，再做最小范围字符串变更并单独审查。
+- `third_party/libgrabkernel2` 未发现明确的普通用户界面文案；其余字符串主要为固件数据字段、URL、系统名称和调试输出。
+- 本轮未修改设备配置、内核读写逻辑、偏移表、利用流程或安全检查。
+- 未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air / iOS 27.0.1（Build 24A446）仍不在已验证组合内。
