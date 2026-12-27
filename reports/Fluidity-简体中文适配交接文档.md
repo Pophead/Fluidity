@@ -154,3 +154,15 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - `hwx_layout.m` 的错误字符串属于 HWX 二进制布局解析/参数验证错误；`libkrw_conformance.m` 与 `duo_milestone.m` 的字符串主要是内核读写、Mach 端口、线程状态、PAC/TRO、传输阶段和 conformance 诊断。它们位于底层执行/诊断路径，尚未证实会直接呈现在普通用户界面，因此本轮不翻译、不修改，避免改变诊断可读性或机器处理约定。
 - 本轮未发现需要安全修改的额外 UI 本地化项；无代码提交。资源 JSON 结构可读，但未运行 Xcode asset catalog 编译器。
 - 验证状态不变：未执行 Xcode 编译、IPA 签名、安装或 iPhone Air 真机测试；设备 `iPhone18,4 / 24A446` 仍不在精确 Build 白名单中。
+
+## 2026-12-27 增量记录：与 main 的变更差异及许可证文件审查
+
+- 比较范围：`main...work/fluidity-cn-audit`，GitHub Compare 返回分支 ahead 17、behind 0；共 9 个变更文件（8 个现有代码/说明文件 + 本交接文档）。本轮对 8 个现有文件逐一读取 main 与工作分支版本并比对变更行。
+- `ContentView.swift`：差异集中于英文界面字符串简体中文化、设备兼容性提示扩充，以及将闭包内调用改为显式 `self.finishPhase(newPhase)`；未观察到动画参数、调用流程或状态枚举数值被改变。
+- `FluidityRun.m`：差异为失败提示、日志描述中文化；调用参数与流程未见变化。
+- `info.plist`：仅将显示名称从 `Fluidity` 改为 `Fluidity 中文版`。
+- `duo_worker_io.m`、`krw_api.m`、`transport.m`、`partial.m`：逐行差异均为错误/日志描述文本替换；格式化占位符、错误码、函数调用和文件行数保持一致。此为文本差异审查，不等于编译或运行时验证。
+- `README.md`：中文化同时对原文做了压缩，原 README 的逐项致谢名单与部分项目结构细节被简化；第三方依赖来源/版本仍保存在 `third_party/README.md`。建议后续恢复完整上游致谢名单，避免本地化时无意丢失作者归属信息。
+- 许可证文件检查：根目录 `LICENSE.txt` 仍是 GNU GPL v3 正文；`third_party/libgrabkernel2/LICENSE` 与 `third_party/partial/LICENSE` 均保留 MIT 许可文本；`third_party/README.md` 记录两项 vendored 依赖的来源仓库、提交和作者。
+- 初步合规提醒（非法律意见）：若后续对外分发修改版，需进一步核对 GPLv3 对修改版标记、版权/许可声明、对应源代码和安装信息（如适用）的要求；目前不能仅凭仓库保留 LICENSE 文件就宣称分发义务已全部满足。README 的致谢信息建议补全。
+- 本轮未改代码；无代码 Commit。分支未合并 main。未执行 Xcode 编译、IPA 签名、安装或真机测试。
