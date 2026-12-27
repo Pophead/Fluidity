@@ -195,3 +195,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 修正提交：`c76a7a0a94f6e62193d7c938f14bf5dbe7af15ce`。修改后重新 fetch 验证：新提示存在，旧的写死设备文本不存在。无底层代码、偏移、利用流程或兼容性白名单修改。
 - 许可证复核：根目录 GPL-3.0 正文仍在；`third_party/README.md` 记录 libgrabkernel2 与 partial 的上游来源、提交和 MIT 许可；各自许可证文件保留。README 致谢名单已恢复。
 - 本轮为 GitHub 文件差异与源码静态检查，未运行 Xcode 编译、单元测试、IPA 签名、安装或真机验证。不得据此宣称构建或 iPhone Air/24A446 适配通过。
+
+## 2026-12-27 增量记录：Xcode 工程依赖与资源引用复核
+
+- 复核 `Fluidity.xcodeproj/project.pbxproj`（SHA `14500bbd60b37d16a3a3b2c6c9e79dd399f854c5`）：单一 iOS App target；Debug/Release 均设置 `SDKROOT=iphoneos`、`IPHONEOS_DEPLOYMENT_TARGET=27.0`、`ARCHS=arm64e`、`SWIFT_VERSION=5.0`、`INFOPLIST_FILE=Fluidity/info.plist`、`SWIFT_OBJC_BRIDGING_HEADER=Fluidity/bridging_header.h`；链接参数含 `-lcompression`、`-lz`；签名配置为 Automatic / Apple Development。静态配置不等于实际构建或签名成功。
+- 将工程中所有 PBX 源码、头文件和资源引用与 Git tree 核对：引用的 39 项源码/头文件/HWX 模板/AppIcon 文件均存在；七个 HWX 模板资源均列入 Resources build phase；Assets.xcassets 列入资源阶段；AppIcon 清单引用的 `appicon-1024.png` 存在。未发现工程引用指向缺失路径。
+- Bridging Header 的 FluidityPhase 枚举 raw value 0–8 与 SwiftUI Phase 对应值一致；公开函数声明与调用处的参数形态一致（静态接口核对，非编译验证）。
+- 工程显式链接 UIKit.framework 与 IOKit.framework。对本轮纳入检查的 App、RemoteCall、KRW、KASLR 与 vendored Objective-C/C 文件未发现直接调用 IOKit API 的引用；目前不能据此断言 IOKit 链接是否可由当前 iOS SDK 接受，需真实 Xcode build log 判定。本轮不擅自删除链接项，以免未经构建验证改变工程依赖。
+- `Fluidity/info.plist` 显示名为“Fluidity 中文版”；资产清单 JSON 结构字段完整。工程 `developmentRegion=en`，但当前 UI 文案由 SwiftUI 源码直接提供简体中文，并非依赖 .lproj 本地化目录。
+- 发现 `third_party/README.md` 留有上游旧项目名 Terminus，已更正为 Fluidity；提交 `93682c27bc9f9c3c2b470cee92f26845897919af`，重新 fetch 验证新名称存在、旧名称不再出现。MIT 许可与来源信息保持不变。
+- 本轮没有修改任何底层 KRW/RemoteCall/内核利用代码，也没有执行 Xcode build、测试、IPA 导出/签名或真机安装。由于该工程包含内核读写与利用执行链，后续仅继续进行 UI/文档/许可证/兼容性拒绝路径等非武器化审查；不提供使内核利用链可运行的构建修复、偏移适配、签名部署或执行指导。
