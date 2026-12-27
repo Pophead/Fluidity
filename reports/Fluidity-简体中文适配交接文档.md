@@ -135,3 +135,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 复核 `Fluidity/ContentView.swift`：界面已明确提示当前设备组合不受支持并禁用应用操作；`sources/krw/target_profile.m` 未包含 `iPhone18,4 / 24A446`，仅有 `iPhone18,4 / 24B156`。两者不可混用。
 - 初步查看 `Fluidity.xcodeproj/project.pbxproj`，本轮未执行 Xcode 构建或签名；构建设置仍需在可用 Xcode 环境中验证。
 - 本轮未执行 Xcode 编译、IPA 签名或 iPhone Air 真机测试。
+
+## 2026-12-27 增量记录：界面与 Xcode 工程静态复核
+
+- 复核文件：`Fluidity/ContentView.swift`、`Fluidity/info.plist`、`Fluidity.xcodeproj/project.pbxproj`、`sources/krw/target_profile.m`、`sources/krw/krw.m`。
+- 界面检查：主要用户可见 SwiftUI 文案为简体中文；设备提示明确列出已验证组合，并对 `iPhone18,4 / 24A446` 禁用应用操作。
+- Info.plist 检查：`CFBundleDisplayName` 为“Fluidity 中文版”；文件引用路径与工程设置 `INFOPLIST_FILE = Fluidity/info.plist` 一致。
+- Xcode 工程检查：iOS Deployment Target 为 27.0；仅声明 `iphoneos` 平台；Swift 版本 5.0；目标设备族设置为 iPhone+iPad（`1,2`）；自动签名配置为 Apple Development / Automatic。以上为静态配置读取，不代表成功构建或签名。
+- 兼容性再次核对：`target_profile.m` 有 `iphone18,4-24B156`，没有 `iphone18,4-24A446`。严格匹配逻辑未发现放宽；不得将不同 Build 的配置复用。
+- `sources/krw/krw.m` 存在大量英文失败原因、状态及诊断字符串。该文件属于底层 KRW/内核读写路径，当前未对其进行批量翻译或修改；后续若继续处理，只能在确认错误文本确实面向普通用户且不影响诊断/解析依赖后，单独评估。
+- 本轮为静态审查，无代码变更、无代码 Commit。尚未执行 Xcode 编译、IPA 签名、安装或真机验证。
