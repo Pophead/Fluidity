@@ -36,14 +36,26 @@ Fluidity 会解析 KASLR、初始化内核读写原语、连接应用内前台 W
 
 - `Fluidity/FluidityApp.swift`、`ContentView.swift`：SwiftUI 应用界面
 - `Fluidity/FluidityRun.m`、`bridging_header.h`：执行流程与界面状态回调
-- `Fluidity/remotecall/`：RemoteCall 核心实现
-- `sources/krw`、`sources/kaslr`：内核读写与 KASLR 相关实现
+- `Fluidity/remotecall/duo_milestone.{h,m}`：RemoteCall 核心实现与动画速度逻辑
+- `Fluidity/remotecall/duo_worker_io.{h,m}`：经过认证的 Worker I/O
+- `Fluidity/remotecall/offsets_24a94425.h`：精确的 x1 目标布局数据
+- `sources/krw`、`sources/kaslr`：Terminus 内核读写与 KASLR 恢复
 - `resources/`：ANE HWX 模板
-- `third_party/`：第三方依赖
+- `third_party/`：第三方依赖；来源、版本及许可证见 `third_party/README.md`
 
 ## 致谢
 
-本项目基于 Terminus，并使用多个开源项目与研究成果。详细致谢请参阅上游项目说明。
+本项目基于 0xjohnny 的 Terminus，并致谢以下项目贡献者与研究人员：
+
+- 0xjohnny：ANE 内核漏洞利用
+- ecc521：释放页面 KASLR slide 解析器
+- forcequit：RemoteCall 相关工作
+- htrowii：ANE 研究
+- weezerOSINT 和 Zword：相关研究与贡献
+- Alfie CG：libgrabkernel2
+- opa334：XPF 和 Dopamine
+- wh1te4ever：darksword-kexploit-fun
+- Siguza：libkrw
 
 ## 许可证
 
