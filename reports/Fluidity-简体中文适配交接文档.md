@@ -283,3 +283,14 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 已知边界：`FluidityRun.m` 将底层 `NSError.localizedDescription` 写入日志，故日志中仍可能出现底层组件提供的英文诊断文本；README 没有承诺日志内容全部中文化。
 - 结论：本轮没有发现需要修正的 README/源码功能描述差异，因此不修改 README 或应用代码。仅更新本交接记录；不触及内核利用链、KRW/RemoteCall 实现、偏移、兼容性门禁或部署流程。
 - 验证边界：本轮为 GitHub 文件读取与静态文本/配置比对；未执行 Xcode 编译、测试、IPA 生成/签名、安装或真机测试。不得宣称构建通过、分发合规或 iPhone Air / iOS 27.0.1 / Build 24A446 已适配。
+
+
+## 2026-12-27 增量记录：简体中文本地化最终巡检（普通用户可见文案）
+
+- 巡检范围：当前分支 `Fluidity/ContentView.swift`、`Fluidity/FluidityApp.swift`、`Fluidity/FluidityRun.m`、`Fluidity/info.plist`、`README.md`；同时读取仓库树确认应用侧 Swift / Objective-C 文件范围。对底层 KRW、RemoteCall、KASLR、Mach、PAC/TRO 等内部实现不进行字符串批量处理，也不将诊断符号、API、类名、系统名称和源码标识误判为 UI 漏译。
+- 主界面与日志页：标题、速度控件、开关、兼容性提示、操作按钮、运行状态、日志入口、日志空状态和关闭按钮均为简体中文；`FluidityApp.swift` 未发现额外用户可见英文标签。未发现需修正的普通 UI 英文残留。
+- 保留的英文/缩写属于产品或技术标识：Fluidity、SpringBoard、KASLR、RemoteCall、Build，以及日志中的系统/组件标识；保留原文可避免误译，不作为普通文案遗漏。
+- 应用运行入口中的本地提示“动画速度应用失败”“设备或系统版本不受支持，已停止操作”“未知错误”均为中文。失败日志会附加底层 `NSError.localizedDescription`，因此第三方或底层组件提供的诊断内容仍可能是英文；这是已知边界，不代表主界面未完成汉化。
+- `info.plist` 的显示名称为“Fluidity 中文版”，与 README 标题一致。当前界面文案直接写在 SwiftUI 源码中，本轮没有发现额外需要补建的本地化资源文件。
+- 结论：本轮未发现需要修改的普通用户可见英文文案，因此没有修改应用代码。全仓库底层诊断字符串不在本轮“普通 UI 最终巡检”范围内，也不宣称所有内部日志已完全汉化。
+- 验证边界：本轮为 GitHub 源码读取与静态文本检查；未执行 Xcode 编译、测试、IPA 生成/签名、安装或真机测试。iPhone Air / `iPhone18,4 / 24A446` 仍不在源码列出的兼容组合中，必须保持禁用。
