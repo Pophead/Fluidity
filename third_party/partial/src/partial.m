@@ -105,9 +105,9 @@
     }
 
     if (response.statusCode != 206) {
-        log(@"Server did not return a 206 status code!");
+        log(@"服务器未返回 206 状态码！");
         if (error) {
-            *error = err(@"Server did not return a 206 status code! Got %ld", (long)response.statusCode);
+            *error = err(@"服务器未返回 206 状态码！实际为 %ld", (long)response.statusCode);
         }
         return nil;
     }
@@ -125,20 +125,20 @@
     NSError* error = nil;
     [self _makeSynchronousRequest:request returningResponse:&response error:&error];
     if (error) {
-        log(@"Error: %@", error);
-        return err_with_underlying(error, @"Failed to fetch file metadata!");
+        log(@"错误：%@", error);
+        return err_with_underlying(error, @"获取文件元数据失败！");
     }
 
     if (response.statusCode != 200) {
-        log(@"Server did not return a 200 status code!");
-        return err(@"Server did not return a 200 status code!");
+        log(@"服务器未返回 200 状态码！");
+        return err(@"服务器未返回 200 状态码！");
     }
 
     // Check for range support
     NSString* range = [response valueForHTTPHeaderField:@"Accept-Ranges"];
     if (![range isEqualToString:@"bytes"]) {
-        log(@"Server does not support range requests!");
-        return err(@"Server does not support range requests!");
+        log(@"服务器不支持范围请求！");
+        return err(@"服务器不支持范围请求！");
     }
 
     self->_size = response.expectedContentLength;
@@ -174,10 +174,10 @@
     [data getBytes:self->_endOfCentralDirectory
              range:NSMakeRange(data.length - sizeof(zip_end_of_central_directory), sizeof(zip_end_of_central_directory))];
     if (self->_endOfCentralDirectory->signature != ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE) {
-        log(@"End of central directory signature is invalid!");
+        log(@"中央目录结束标记无效！");
         log(@"Signature: %x", self->_endOfCentralDirectory->signature);
         log(@"Expected: %x", ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE);
-        return err(@"End of central directory signature is invalid! Expected %x, got %x", ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
+        return err(@"中央目录结束标记无效！预期 %x，实际 %x", ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
                    self->_endOfCentralDirectory->signature);
     }
 
@@ -188,10 +188,10 @@
         // ZIP64 end of central directory
         zip64_end_of_central_directory_locator* locator = (zip64_end_of_central_directory_locator*)data.bytes;
         if (locator->signature != ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE) {
-            log(@"ZIP64 end of central directory locator signature is invalid!");
+            log(@"ZIP64 中央目录结束定位器标记无效！");
             log(@"Signature: %x", locator->signature);
             log(@"Expected: %x", ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE);
-            return err(@"ZIP64 end of central directory locator signature is invalid! Expected %x, got %x",
+            return err(@"ZIP64 中央目录结束定位器标记无效！预期 %x，实际 %x",
                        ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE, locator->signature);
         }
 
@@ -205,10 +205,10 @@
         self->_endOfCentralDirectory64 = malloc(sizeof(zip64_end_of_central_directory));
         [zip64Data getBytes:self->_endOfCentralDirectory64 length:sizeof(zip64_end_of_central_directory)];
         if (self->_endOfCentralDirectory64->signature != ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE) {
-            log(@"ZIP64 end of central directory signature is invalid!");
+            log(@"ZIP64 中央目录结束标记无效！");
             log(@"Signature: %x", self->_endOfCentralDirectory64->signature);
             log(@"Expected: %x", ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE);
-            return err(@"ZIP64 end of central directory signature is invalid! Expected %x, got %x",
+            return err(@"ZIP64 中央目录结束标记无效！预期 %x，实际 %x",
                        ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE, self->_endOfCentralDirectory64->signature);
         }
     }
@@ -243,10 +243,10 @@
     zip_central_directory_file_header* current = &self->_centralDirectory[0];
     for (int i = 0; i < self->_centralDirectoryCount; i++) {
         if (current->signature != ZIP_CENTRAL_DIRECTORY_FILE_HEADER_SIGNATURE) {
-            log(@"Central directory signature is invalid!");
+            log(@"中央目录标记无效！");
             log(@"Signature: %x", current->signature);
             log(@"Expected: %x", ZIP_CENTRAL_DIRECTORY_FILE_HEADER_SIGNATURE);
-            return err(@"Central directory signature is invalid! Expected %x, got %x", ZIP_CENTRAL_DIRECTORY_FILE_HEADER_SIGNATURE,
+            return err(@"中央目录标记无效！预期 %x，实际 %x", ZIP_CENTRAL_DIRECTORY_FILE_HEADER_SIGNATURE,
                        current->signature);
         }
 
@@ -315,8 +315,8 @@
                 zip_extra_field_zip64* zip64ExtraField = (zip_extra_field_zip64*)current;
                 log(@"ZIP64 extra field size: %u", zip64ExtraField->data_size);
                 if (zip64ExtraField->data_size != requiredZip64ExtraFieldSize) {
-                    log(@"ZIP64 extra field size is invalid!");
-                    return err(@"ZIP64 extra field size is invalid! Expected %d, got %u", requiredZip64ExtraFieldSize,
+                    log(@"ZIP64 扩展字段大小无效！");
+                    return err(@"ZIP64 扩展字段大小无效！预期 %d，实际 %u", requiredZip64ExtraFieldSize,
                                zip64ExtraField->data_size);
                 }
 
@@ -353,8 +353,8 @@
         }
 
         if (current == end) {
-            log(@"ZIP64 extra field not found!");
-            return err(@"ZIP64 extra field not found!");
+            log(@"未找到 ZIP64 扩展字段！");
+            return err(@"未找到 ZIP64 扩展字段！");
         }
     }
 
@@ -404,11 +404,11 @@
     // Directly overlay zip_local_file_header on top of the NSData bytes, as we don't need this after we grab the compressed bytes
     zip_local_file_header* localHeader = (zip_local_file_header*)data.bytes;
     if (localHeader->signature != ZIP_LOCAL_FILE_HEADER_SIGNATURE) {
-        log(@"Local file header signature is invalid!");
+        log(@"本地文件头标记无效！");
         log(@"Signature: %x", localHeader->signature);
         log(@"Expected: %x", ZIP_LOCAL_FILE_HEADER_SIGNATURE);
         if (error) {
-            *error = err(@"Local file header signature is invalid! Expected %x, got %x", ZIP_LOCAL_FILE_HEADER_SIGNATURE,
+            *error = err(@"本地文件头标记无效！预期 %x，实际 %x", ZIP_LOCAL_FILE_HEADER_SIGNATURE,
                          localHeader->signature);
         }
         return nil;
@@ -428,7 +428,7 @@
 
     NSData* compressedFileData = [self _getBytesInRange:compressedFileRange error:error];
     if (!compressedFileData) {
-        log(@"Failed to fetch compressed file data!");
+        log(@"获取压缩文件数据失败！");
         return nil;
     }
 
@@ -470,9 +470,9 @@
 
             int status = inflate(&stream, Z_FINISH);
             if (status != Z_STREAM_END) {
-                log(@"Failed to decompress data!");
+                log(@"数据解压失败！");
                 if (error) {
-                    *error = err(@"Failed to decompress data! zlib error: %d", status);
+                    *error = err(@"数据解压失败！zlib 错误：%d", status);
                 }
                 return nil;
             }
@@ -481,17 +481,17 @@
         }
 
         default:
-            log(@"Unsupported compression method!");
+            log(@"不支持的压缩方式！");
             if (error) {
-                *error = err(@"Unsupported compression method! %u", fileHeader->compression);
+                *error = err(@"不支持的压缩方式！%u", fileHeader->compression);
             }
             return nil;
     }
 
     if (decompressedData.length != adjusted.uncompressed_size) {
-        log(@"Decompressed data size does not match uncompressed size!");
+        log(@"解压后数据大小与原始大小不一致！");
         if (error) {
-            *error = err(@"Decompressed data size does not match uncompressed size! %lu != %llu", decompressedData.length,
+            *error = err(@"解压后数据大小与原始大小不一致！%lu != %llu", decompressedData.length,
                          adjusted.uncompressed_size);
         }
         return nil;
@@ -503,9 +503,9 @@
 - (NSData*)getFileForPath:(NSString*)path error:(NSError* __autoreleasing _Nullable*)error {
     zip_central_directory_file_header* fileHeader = [self _fetchFileHeader:path];
     if (!fileHeader) {
-        log(@"Failed to fetch file header!");
+        log(@"获取文件头失败！");
         if (error) {
-            *error = err(@"File %@ does not exist!", path);
+            *error = err(@"文件 %@ 不存在！", path);
         }
         return nil;
     }
