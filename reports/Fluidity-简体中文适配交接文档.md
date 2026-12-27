@@ -115,3 +115,13 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 保留 HTTP/ZIP 技术名词、状态码、错误格式占位符（如 `%@`、`%ld`、`%x`、`%d`、`%u`、`%lu`、`%llu`）和解析逻辑；仅调整文案。
 - 之前检查的 `sources/krw/krw.m`、`sources/krw/krw_api.m`、`sources/krw/transport.m` 仍有大量内部诊断/错误文本，尚未翻译；需进一步区分是否会展示给用户，避免改动底层机制或诊断协议。
 - 本次未执行 Xcode 编译、IPA 签名或真机测试；iPhone Air 的 `iPhone18,4 / 24A446` 仍未获源码目标配置支持。
+
+## 2026-12-27 增量记录：KRW API 错误提示本地化
+
+- 修改文件：`sources/krw/krw_api.m`。
+- 代码提交：`5273c273abd38176d0a2eb87d826a996601d295b`。
+- 本次翻译 20 处 KRW API 错误描述，涉及初始化状态、地址范围校验、读写回读、临时区域恢复、套接字读写、批量会话及清理失败提示。
+- 保留 KRW/ANE/kreadbuf/kwritebuf 等技术标识、错误状态与格式化占位符；未改动任何读写实现、调用参数或错误码。
+- 已复核主界面兼容性提示与 `sources/krw/target_profile.m` 中设备/Build 条目一致：iPhone Air 的 `iPhone18,4 / 24A446` 不在支持条目中；`iPhone18,4 / 24B156` 不能视为同一组合。
+- `sources/krw/krw.m` 与 `sources/krw/transport.m` 仍含大量内部诊断字符串，本轮未批量翻译，避免误动诊断协议或底层流程。
+- 本次未执行 Xcode 编译、IPA 签名或真机验证。
