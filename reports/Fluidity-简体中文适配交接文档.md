@@ -217,3 +217,15 @@ https://github.com/Pophead/Fluidity/tree/work/fluidity-cn-audit
 - 用户设备 `iPhone18,4 / 24A446` 仍不在源码列出的兼容组合中，保持不支持。
 - 本轮未执行 Xcode 编译、IPA 生成/签名、安装或真机测试。不能宣称任何设备组合已实机验证或当前用户设备已适配。
 - 下一步：继续对 README、许可证与普通用户可见文案做静态一致性复核；不触碰内核利用链、底层适配或部署流程。
+
+
+## 2026-12-27 增量记录：中文文案一致性与 GPL 声明静态复核
+
+- 复核范围：当前分支的 `README.md`、`Fluidity/ContentView.swift`、根目录 `LICENSE.txt`、`third_party/README.md`、`third_party/libgrabkernel2/LICENSE` 与 `third_party/partial/LICENSE`。
+- 发现 README 的 iPhone Air 特别说明和界面 unsupported 提示仍沿用“已验证组合/已验证范围”说法，与此前“源码兼容配置不等于独立实机验证”的修正不一致。已统一改为“当前源码列出的兼容组合”，并明确 iPhone Air + iOS 27.0.1 / Build 24A446 不在当前源码列出的兼容组合中。
+- README 顶部新增修改版本声明，说明本分支基于上游 Fluidity、包含简体中文界面与文档修改，并标注修改日期 2026-12-27；同时提示保留上游版权/许可声明及第三方组件各自许可证文件。未虚构原作者或版权归属。
+- 许可证文件静态核对：根目录 GPL-3.0 正文存在；libgrabkernel2 与 partial 的 MIT 许可证正文均保留；third_party README 仍列出两项依赖的来源仓库、固定提交和 MIT 许可。此项仅是文件存在性与声明一致性检查，不构成法律意见或完整分发合规结论。
+- 文案边界：SpringBoard、KASLR、RemoteCall、Build、日志路径等属于产品/系统/技术标识，保留原文以避免误译；本轮没有宣称全仓库所有字符串已穷尽审查。
+- 本轮修改仅涉及 `README.md` 与 `Fluidity/ContentView.swift` 的说明文字，没有更改任何底层 KRW/RemoteCall/内核利用代码、设备白名单、偏移、保护门禁或执行流程。
+- 修改提交：README `24c1e665574ca066526ac35936da295e85698d3f`；ContentView `318f5808dc509c7c5ed5d4e4db52a1c2109e1389`。后续已重新 fetch 核对修改内容。
+- 未执行 Xcode 编译、测试、IPA 生成/签名、安装或真机验证；不得据此宣称构建通过、分发合规或 iPhone Air 已适配。
