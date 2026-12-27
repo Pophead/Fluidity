@@ -217,12 +217,12 @@ static BOOL RCIOExchange(RCDuoWorkerIO *io, RCDuoWorkerOp operation,
                           int32_t *remoteStatus, NSError **error) {
     if (!io || io->fd < 0 || io->sequence == UINT32_MAX ||
         io->pendingScriptSequence != 0) {
-        if (error) *error = RCIOError(1, @"worker I/O is disconnected");
+        if (error) *error = RCIOError(1, @"工作进程 I/O 已断开");
         return NO;
     }
     if (operation == RCDuoWorkerOpRead && (!output || !length ||
         length > sizeof(((RCDuoWorkerReply *)0)->data))) {
-        if (error) *error = RCIOError(2, @"invalid worker read length");
+        if (error) *error = RCIOError(2, @"工作进程读取长度无效");
         return NO;
     }
     RCDuoWorkerRequest request = {
@@ -295,12 +295,12 @@ BOOL RCDuoWorkerIOConnect(RCDuoWorkerIO *io,
                           NSError **error) {
     if (!io || !krw_duo_remotecall_milestone_is_supported() ||
         !krw_is_ready()) {
-        if (error) *error = RCIOError(4, @"exact Duo KRW is not ready");
+        if (error) *error = RCIOError(4, @"Duo KRW 精确读写尚未就绪");
         return NO;
     }
     uint8_t token[16] = {0};
     if (!RCIOParseToken(token)) {
-        if (error) *error = RCIOError(5, @"missing 128-bit worker token");
+        if (error) *error = RCIOError(5, @"缺少 128 位工作进程令牌");
         return NO;
     }
     KRWInfo info = krw_info();
@@ -342,13 +342,13 @@ BOOL RCDuoWorkerIOConnect(RCDuoWorkerIO *io,
             }
             close(fd);
             if (error) *error = RCIOError(6,
-                @"worker handshake failed or boot slide mismatched");
+                @"工作进程握手失败或启动偏移不匹配");
             return NO;
         }
         close(fd);
         sleep(1);
     }
-    if (error) *error = RCIOError(7, @"foreground worker did not connect");
+    if (error) *error = RCIOError(7, @"前台工作进程未能连接");
     return NO;
 }
 
@@ -372,7 +372,7 @@ BOOL RCDuoWorkerIOReadSessionBegin(RCDuoWorkerIO *io, NSError **error) {
     if (!io || io->fd < 0 || io->readSessionActive ||
         io->pendingScriptSequence) {
         if (error) *error = RCIOError(19,
-            @"invalid worker read-session begin");
+            @"工作进程读取会话启动参数无效");
         return NO;
     }
     BOOL began = RCIOExchangeRetried(
@@ -385,7 +385,7 @@ BOOL RCDuoWorkerIOReadSessionEnd(RCDuoWorkerIO *io, NSError **error) {
     if (!io || io->fd < 0 || !io->readSessionActive ||
         io->pendingScriptSequence) {
         if (error) *error = RCIOError(20,
-            @"invalid worker read-session end");
+            @"工作进程读取会话结束参数无效");
         return NO;
     }
     BOOL ended = RCIOExchange(
@@ -400,7 +400,7 @@ BOOL RCDuoWorkerIOWrite(RCDuoWorkerIO *io, uint64_t address,
         io->pendingScriptSequence ||
         !input || !size ||
         size > kDuoWorkerMaxWrite) {
-        if (error) *error = RCIOError(15, @"invalid worker buffer write");
+        if (error) *error = RCIOError(15, @"工作进程缓冲区写入参数无效");
         return NO;
     }
     RCDuoWorkerRequest request = {
@@ -432,7 +432,7 @@ BOOL RCDuoWorkerIOWrite(RCDuoWorkerIO *io, uint64_t address,
 BOOL RCDuoWorkerIOWrite64(RCDuoWorkerIO *io, uint64_t address,
                           uint64_t value, NSError **error) {
     if (address & 7) {
-        if (error) *error = RCIOError(8, @"unaligned worker exact write");
+        if (error) *error = RCIOError(8, @"工作进程精确写入地址未按要求对齐");
         return NO;
     }
     return RCIOExchangeRetried(
@@ -442,7 +442,7 @@ BOOL RCDuoWorkerIOWrite64(RCDuoWorkerIO *io, uint64_t address,
 BOOL RCDuoWorkerIOMax64(RCDuoWorkerIO *io, uint64_t address,
                         uint64_t value, NSError **error) {
     if (address & 7) {
-        if (error) *error = RCIOError(9, @"unaligned worker max write");
+        if (error) *error = RCIOError(9, @"工作进程最大写入地址未按要求对齐");
         return NO;
     }
     return RCIOExchangeRetried(
@@ -463,7 +463,7 @@ BOOL RCDuoWorkerIOTROBegin(RCDuoWorkerIO *io,
                             const RCDuoTROPlan *plan, NSError **error) {
     if (!io || io->fd < 0 || io->sequence == UINT32_MAX ||
         io->pendingScriptSequence || !plan || plan->reserved) {
-        if (error) *error = RCIOError(10, @"invalid TRO script session");
+        if (error) *error = RCIOError(10, @"TRO 脚本会话无效");
         return NO;
     }
     RCDuoWorkerRequest request = {
@@ -479,7 +479,7 @@ BOOL RCDuoWorkerIOTROBegin(RCDuoWorkerIO *io,
     fprintf(stderr, "RC DUO WORKER_IO script_send seq=%u sent=%d\n",
             request.sequence, sent);
     if (!sent) {
-        if (error) *error = RCIOError(11, @"TRO script request send failed");
+        if (error) *error = RCIOError(11, @"TRO 脚本请求发送失败");
         return NO;
     }
     // The worker performs the owner store before this acknowledgement. A
@@ -495,7 +495,7 @@ BOOL RCDuoWorkerIOTROBegin(RCDuoWorkerIO *io,
         reply.sequence != request.sequence || reply.length != 0 ||
         reply.status != KRWStatusOK) {
         if (error) *error = RCIOError(12,
-            @"TRO script owner store was not acknowledged");
+            @"TRO 脚本所有者存储操作未获确认");
         return NO;
     }
     return YES;
@@ -504,7 +504,7 @@ BOOL RCDuoWorkerIOTROBegin(RCDuoWorkerIO *io,
 BOOL RCDuoWorkerIOTROFinish(RCDuoWorkerIO *io,
                              RCDuoTROResult *result, NSError **error) {
     if (!io || io->fd < 0 || !io->pendingScriptSequence || !result) {
-        if (error) *error = RCIOError(13, @"TRO script is not pending");
+        if (error) *error = RCIOError(13, @"TRO 脚本当前未处于待处理状态");
         return NO;
     }
     uint32_t sequence = io->pendingScriptSequence;
@@ -523,7 +523,7 @@ BOOL RCDuoWorkerIOTROFinish(RCDuoWorkerIO *io,
         sequence, startSent, startSent ? 0 : errno);
     if (!startSent) {
         if (error) *error = RCIOError(13,
-            @"TRO script start frame failed");
+            @"TRO 脚本启动帧失败");
         return NO;
     }
     uint64_t started = RCIOMonotonicMilliseconds();
@@ -556,7 +556,7 @@ BOOL RCDuoWorkerIOTROFinish(RCDuoWorkerIO *io,
         valid ? result->flags : 0, waitMs, valid ? 0 : errno);
     if (!valid || status != KRWStatusOK) {
         if (error) *error = RCIOError(14, [NSString stringWithFormat:
-            @"TRO script failed at phase %u status %d",
+            @"TRO 脚本在阶段 %u 失败，状态码 %d",
             valid ? result->phase : 0, status]);
         return NO;
     }
@@ -568,7 +568,7 @@ static BOOL RCIOSendPostWakeCommand(RCDuoWorkerIO *io, uint32_t command,
     uint32_t sequence = io ? io->postWakeScriptSequence : 0;
     if (!io || io->fd < 0 || !sequence) {
         if (error) *error = RCIOError(18,
-            [NSString stringWithFormat:@"%@ script is not pending", label]);
+            [NSString stringWithFormat:@"%@ 脚本当前未处于待处理状态", label]);
         return NO;
     }
     RCDuoWorkerTROCommandFrame frame = {
@@ -584,7 +584,7 @@ static BOOL RCIOSendPostWakeCommand(RCDuoWorkerIO *io, uint32_t command,
         sent ? 0 : errno);
     if (!sent) {
         if (error) *error = RCIOError(20, [NSString stringWithFormat:
-            @"%@ command frame failed", label]);
+            @"%@ 命令帧失败", label]);
         return NO;
     }
     return YES;
@@ -598,7 +598,7 @@ static BOOL RCIOWaitPostWakeCompletion(RCDuoWorkerIO *io,
     uint32_t sequence = io ? io->postWakeScriptSequence : 0;
     if (!io || io->fd < 0 || !sequence) {
         if (error) *error = RCIOError(18,
-            [NSString stringWithFormat:@"%@ script is not pending", label]);
+            [NSString stringWithFormat:@"%@ 脚本当前未处于待处理状态", label]);
         return NO;
     }
     uint64_t started = RCIOMonotonicMilliseconds();
@@ -620,7 +620,7 @@ static BOOL RCIOWaitPostWakeCompletion(RCDuoWorkerIO *io,
     if (!valid || status != KRWStatusOK ||
         (flags & requiredFlags) != requiredFlags) {
         if (error) *error = RCIOError(19, [NSString stringWithFormat:
-            @"%@ failed at phase %u status %d flags 0x%x",
+            @"%@ 在阶段 %u 失败，状态码 %d，标志位 0x%x",
             label, valid ? frame.result.phase : 0, status, flags]);
         return NO;
     }
@@ -631,7 +631,7 @@ BOOL RCDuoWorkerIOTROTrigger(RCDuoWorkerIO *io, NSError **error) {
     if (!io || io->fd < 0 || !io->postWakeScriptSequence ||
         io->postWakeTriggered) {
         if (error) *error = RCIOError(18,
-            @"post-wake trigger script is not armed");
+            @"唤醒后触发脚本尚未就绪");
         return NO;
     }
     if (!RCIOSendPostWakeCommand(
@@ -646,7 +646,7 @@ BOOL RCDuoWorkerIOTROTrigger(RCDuoWorkerIO *io, NSError **error) {
 BOOL RCDuoWorkerIOTRORestore(RCDuoWorkerIO *io, NSError **error) {
     if (!io || io->fd < 0 || !io->postWakeScriptSequence) {
         if (error) *error = RCIOError(18,
-            @"post-wake restore script is not armed");
+            @"唤醒后恢复脚本尚未就绪");
         return NO;
     }
     if (!RCIOSendPostWakeCommand(
